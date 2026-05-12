@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>购物车厂家对比</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #f5f4f0;
+    --card: #ffffff;
+    --accent: #d4462a;
+    --accent2: #e8a020;
+    --text: #1a1a1a;
+    --sub: #888;
+    --border: #e8e5e0;
+    --tag-bg: #fff4ed;
+    --tag-color: #d4462a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* 顶部 */
+  .header {
+    background: var(--text);
+    color: white;
+    padding: 20px 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .header p {
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 3px;
+  }
+
+  /* Tab 切换 */
+  .tabs {
+    display: flex;
+    background: #111;
+    padding: 0 16px;
+    gap: 4px;
+  }
+  .tab {
+    padding: 10px 16px;
+    font-size: 13px;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    color: var(--accent2);
+    border-bottom-color: var(--accent2);
+  }
+
+  /* 内容区 */
+  .content {
+    padding: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* 统计栏 */
+  .stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-item {
+    flex: 1;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-item .num {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-item .label {
+    font-size: 11px;
+    color: var(--sub);
+    margin-top: 2px;
+  }
+
+  /* 厂家卡片 */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .card:active {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+
+  .card-top {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .card-source {
+    font-size: 11px;
+    color: var(--sub);
+    margin-top: 3px;
+  }
+
+  .card-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    text-align: right;
+  }
+  .card-price .unit {
+    font-size: 11px;
+    color: var(--sub);
+    font-weight: 400;
+  }
+
+  .card-footer {
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tag {
+    font-size: 11px;
+    background: var(--tag-bg);
+    color: var(--tag-color);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--accent);
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .link-btn:active { background: #b83820; }
+  .link-btn svg { width: 13px; height: 13px; }
+
+  /* 序号 */
+  .index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    background: var(--text);
+    color: white;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .index.top3 { background: var(--accent2); }
+
+  .name-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* 底部提示 */
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--sub);
+    padding: 20px 0 30px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🛒 购物车厂家对比</h1>
+  <p>共 2 类 · 18 家厂商 · 1688货源</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('cart')">推车（9家）</div>
+  <div class="tab" onclick="switchTab('basket')">手拉篮（9家）</div>
+</div>
+
+<div class="content">
+
+  <!-- 推车 -->
+  <div class="panel active" id="panel-cart">
+
+    <div class="stats">
+      <div class="stat-item">
+        <div class="num">9</div>
+        <div class="label">厂家数量</div>
+      </div>
+      <div class="stat-item">
+        <div class="num">¥100</div>
+        <div class="label">最低起价</div>
+      </div>
+      <div class="stat-item">
+        <div class="num">¥429</div>
+        <div class="label">最高报价</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index top3">1</span>
+          <div>
+            <div class="card-name">苏州伍松</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥155–429<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">苏州</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/1007190591888.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index top3">2</span>
+          <div>
+            <div class="card-name">苏州恒达鑫</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥120–350<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">苏州</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/723297827317.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index top3">3</span>
+          <div>
+            <div class="card-name">常熟亿胜</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥100–300<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">常熟</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/671054945665.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">4</span>
+          <div>
+            <div class="card-name">常熟谷粒商业</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥140–420<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">常熟</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/681092188836.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">5</span>
+          <div>
+            <div class="card-name">苏州韦恩丹尼</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥155–390<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">苏州</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/1030775241443.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">6</span>
+          <div>
+            <div class="card-name">佛山南海铁固隆</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥215–330<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">佛山</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/674100719467.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">7</span>
+          <div>
+            <div class="card-name">常熟万浩丰</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥115–300<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">常熟</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/1028516478010.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">8</span>
+          <div>
+            <div class="card-name">苏州弘泰</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥120–320<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">苏州</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/574593804842.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">9</span>
+          <div>
+            <div class="card-name">常熟锐旭五金</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥135–393<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">常熟</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/898537432859.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 手拉篮 -->
+  <div class="panel" id="panel-basket">
+
+    <div class="stats">
+      <div class="stat-item">
+        <div class="num">9</div>
+        <div class="label">厂家数量</div>
+      </div>
+      <div class="stat-item">
+        <div class="num">¥29</div>
+        <div class="label">最低起价</div>
+      </div>
+      <div class="stat-item">
+        <div class="num">¥110</div>
+        <div class="label">最高报价</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index top3">1</span>
+          <div>
+            <div class="card-name">广州众辉</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥58–75<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">广州</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/1014202591304.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index top3">2</span>
+          <div>
+            <div class="card-name">义乌尚旭</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥52<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">义乌</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/659057925449.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index top3">3</span>
+          <div>
+            <div class="card-name">义乌昊特</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥45–50<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">义乌</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/1044993423274.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">4</span>
+          <div>
+            <div class="card-name">常熟安添</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥45–68<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">常熟</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/629884633838.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">5</span>
+          <div>
+            <div class="card-name">苏州韦恩丹尼</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥29–110<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">苏州</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/1029841046894.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">6</span>
+          <div>
+            <div class="card-name">苏州凯力隆</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥40<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">苏州</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/590293580849.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">7</span>
+          <div>
+            <div class="card-name">常熟皓麦</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥52–65<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">常熟</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/677349599249.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">8</span>
+          <div>
+            <div class="card-name">常熟大鼎</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥45<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">常熟</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/650489184191.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="name-wrap">
+          <span class="index">9</span>
+          <div>
+            <div class="card-name">常熟亿婷</div>
+            <div class="card-source">1688</div>
+          </div>
+        </div>
+        <div class="card-price">¥85<br><span class="unit">元/件</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="tag">常熟</span>
+        <a class="link-btn" href="https://detail.1688.com/offer/861285924882.html" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          查看商品
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-note">数据来源：1688 · 价格仅供参考</div>
+
+</div>
+
+<script>
+function switchTab(type) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + type).classList.add('active');
+}
+</script>
+
+</body>
+</html>
